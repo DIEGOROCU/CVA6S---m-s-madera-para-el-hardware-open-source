@@ -1,0 +1,325 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Trabajos de investigación DACIU 
+% LaTeX Template
+% Version 1.0 (22/6/22)
+%
+%
+% This template is based on a template by:
+% Steve Gunn (http://users.ecs.soton.ac.uk/srg/softwaretools/document/templates/)
+% Sunil Patel (http://www.sunilpatel.co.uk/thesis-template/)
+%
+% Template license:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND OTHER DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+
+\documentclass[
+11pt, % The default document font size, options: 10pt, 11pt, 12pt
+%oneside, % Two side (alternating margins) for binding by default, uncomment to switch to one side
+spanish, % ngerman for German
+singlespacing, % Single line spacing, alternatives: onehalfspacing or doublespacing
+%twocolumn, % Artículo en 2 columnas
+%draft, % Uncomment to enable draft mode (no pictures, no links, overfull hboxes indicated)
+%nolistspacing, % If the document is onehalfspacing or doublespacing, uncomment this to set spacing in lists to single
+%liststotoc, % Uncomment to add the list of figures/tables/etc to the table of contents
+%toctotoc, % Uncomment to add the main table of contents to the table of contents
+%parskip, % Uncomment to add space between paragraphs
+%nohyperref, % Uncomment to not load the hyperref package
+headsepline, % Uncomment to get a line under the header
+%chapterinoneline, % Uncomment to place the chapter title next to the number on one line
+%consistentlayout, % Uncomment to change the layout of the declaration, abstract and acknowledgements pages to match the default layout
+]{MastersDoctoralThesis} % The class file specifying the document structure
+\usepackage{indentfirst}               % Sangría también en el primer párrafo
+\setlength{\parskip}{0.5\baselineskip} % Espacio entre párrafos
+\setlength{\parindent}{15pt}           % Sangría en todos los párrafos
+%\usepackage[activeacute,spanish,es-lcroman]{babel} %para que salgan bien las comillas
+\usepackage[spanish]{babel}
+\usepackage[utf8]{inputenc} % Required for inputting international characters
+\usepackage[T1]{fontenc} % Output font encoding for international characters
+\usepackage{textcomp} % Completa al anterior
+\usepackage{ae,aecompl} % Mejora impresión latex fuentes T1
+%\usepackage{pslatex} % Mejora impresión latex, para fuentes no T1, no compatible con el anterior
+%\usepackage{time} % Mejora impresión latex, para fuentes no T1, similar a pslatex
+\usepackage{lmodern} % se supone que no es necesario, es para que coja las fuentes T1.
+\usepackage{mathpazo} % Use the Palatino font by default
+\usepackage{lettrine}
+\usepackage{amsmath}
+\usepackage[sectionbib]{natbib}
+\usepackage{minitoc}
+\usepackage{chapterbib} 
+\usepackage{multicol} %para usar varias columnas
+%\usepackage[T1]{fontenc}
+\usepackage{tocloft} % poner puntos en el índice entre título y nº página
+\usepackage{lipsum} % Used for inserting dummy 'Lorem ipsum' text into the template
+\usepackage{amsthm} % Para uso de \begin{proof}  Capítulo 2
+\usepackage{graphicx} % Required for including images
+\graphicspath{{images/}} % Set the default folder for images
+\usepackage{subfig} % Required for creating figures with multiple parts (subfigures)
+\usepackage{varioref}
+\usepackage{caption}
+% Para poner Bibliografía como sección
+\usepackage{float} % Para posicionar las tablas
+%\usepackage{filecontents}
+\usepackage{etoolbox}
+\usepackage{xcolor}
+\usepackage[hyphens]{url} % Hace salto de línea en las url largas.
+\usepackage{ragged2e} % Para forzar justificaciones con \justify
+%\usepackage{microtype}
+\definecolor{halfgray}{RGB}{0,0,0}
+\definecolor{darkgreen}{RGB}{0,100,0}
+\usepackage[Conny]{fncychap}
+\usepackage{hanging} % añadido para hangparas, user 147
+%\usepackage{amsmath,amssymb,amsfonts} % añadido para user 204
+\usepackage{booktabs} % añadido para \toprule user 204
+\usepackage{multirow}% añadido para \multirow user 204
+\allowdisplaybreaks % añadido para user 204
+\usepackage{nameref}% añadido para \nameref user 204
+\usepackage{listings} 
+\usepackage[all]{xy} %Para representar diagrama suser 252
+\usepackage{mathtools} %https://tex.stackexchange.com/questions/4216/how-to-typeset-correctly user 204
+\usepackage{tabularx} % La tabla se adapta al ancho de la página. Esto es para la única tabla que tengo. user 204
+\usepackage{amssymb}  %user 204
+\usepackage{color, colortbl}  %user 204
+\usepackage{makeidx} %user 204
+\usepackage{tikz} %user 239
+\usepackage{array}    %user 239
+\usepackage{longtable} %user 239
+\usepackage{wrapfig} %user 231
+\usepackage{bm} % para símbolos matemáticos en negrita user 173
+\usepackage{yhmath} % user 216
+\usepackage{dsfont}  % user 216
+\usepackage{siunitx} % User 218
+\usepackage[mathletters]{ucs}
+\usepackage{refcount} % para resetear referencias 
+% Establecer la profundidad de la tabla de contenidos para incluir subsubsecciones
+\setcounter{tocdepth}{3}
+% Asegurar la numeración hasta el nivel de subsubsección
+\setcounter{secnumdepth}{3}
+% Redefine el comando de numeración de capítulos para que esté vacío
+\usepackage{tocloft}
+
+\renewcommand{\thechapter}{}
+
+% Formato de numeración para secciones, subsecciones y subsubsecciones
+\renewcommand{\thesection}{\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+
+% Formato de índice para secciones, subsecciones y subsubsecciones
+\renewcommand{\cftsecaftersnum}{.}
+\setlength{\cftsecnumwidth}{1em}
+
+\renewcommand{\cftsubsecaftersnum}{.}
+\setlength{\cftsubsecnumwidth}{1.7em}
+
+\renewcommand{\cftsubsubsecaftersnum}{.}
+\setlength{\cftsubsubsecnumwidth}{2.3em}
+
+\patchcmd{\thebibliography}{%
+	\chapter*{\bibname}\@mkboth{\MakeUppercase\bibname}    {\MakeUppercase\bibname}}{%
+	\section{References}}{}{}
+\makeatother
+% ------------------
+\usepackage[autostyle=true]{csquotes} % Required to generate language-dependent quotes in the bibliography
+
+\usepackage{minitoc}
+%\newcounter{mtc}[0]
+\setcounter{mtc}{1}
+\newcommand{\startchapter}{
+	\addtocounter{mtc}{1} % Incrementa el contador 
+	%contador minitoc:\arabic{mtc}
+	\setcounter{mtc}{\arabic{mtc}}
+	%	\setcounter\arabic{mtc}
+	%	\minitoc % Genera el índice local
+}
+
+% MIS COMANDOS
+
+\newcommand{\riscv}[1][]{\textbf{RISC-V}}
+\newcommand{\cva}[1][]{\textbf{CVA6}}
+\newcommand{\cvas}[1][]{\textbf{CVA6S+}}
+
+%Comments
+\newcommand{\myCommentABG}[1]{\textbf{\textcolor{red}{Alberto:~#1}}}
+\newcommand{\myCommentDRC}[1]{\textbf{\textcolor{blue}{Diego:~#1}}}
+
+%----------------------------------------------------------------------------------------
+%	TIKZ (para dibujar redes)
+%---------------------------------------------------------------------------------------
+\usepackage{tikz,amssymb}
+\usetikzlibrary{shapes,positioning,calc}
+\tikzstyle{tre}=[circle,draw,minimum size=1.5mm]
+\tikzstyle{small}=[circle,draw,inner sep=0pt, minimum size=1mm]
+
+%----------------------------------------------------------------------------------------
+%	DECLARATE
+%---------------------------------------------------------------------------------------
+\input{control/declarate.tex} % listado de DeclareMathOperator
+\input{control/def.tex} % listado de definiciones
+
+%----------------------------------------------------------------------------------------
+
+%----------------------------------------------------------------------------------------
+%	THEOREM STYLES
+%---------------------------------------------------------------------------------------
+\input{control/newtheorem.tex}% listado de teoremas
+\input{control/newcommand.tex} % listado de comandos
+%----------------------------------------------------------------------------------------
+%	MARGIN SETTINGS
+%----------------------------------------------------------------------------------------
+
+\geometry{
+	paper=a4paper, % Change to letterpaper for US letter
+	inner=2.5cm, % Inner margin
+	outer=3.8cm, % Outer margin
+	bindingoffset=.5cm, % Binding offset
+	top=1.5cm, % Top margin
+	bottom=1.5cm, % Bottom margin
+	%showframe, % Uncomment to show how the type block is set on the page
+}
+
+%----------------------------------------------------------------------------------------
+%	THESIS INFORMATION
+%----------------------------------------------------------------------------------------
+
+\thesistitle{DACIU 2024/2025} % Your thesis title, this is used in the title and abstract, print it elsewhere with \ttitle
+\supervisor{Alberto \textsc{Flaño Romero}} % Your supervisor's name, this is used in the title page, print it elsewhere with \supname
+\examiner{} % Your examiner's name, this is not currently used anywhere in the template, print it elsewhere with \examname
+\degree{Presidente de Fundación Avanza} % Your degree name, this is used in the title page and abstract, print it elsewhere with \degreename
+\author{Alberto \textsc{Flaño Lombardo}} % Your name, this is used in the title page and abstract, print it elsewhere with \authorname
+\addresses{} % Your address, this is not currently used anywhere in the template, print it elsewhere with \addressname
+
+\subject{Biological Sciences} % Your subject area, this is not currently used anywhere in the template, print it elsewhere with \subjectname
+\keywords{} % Keywords for your thesis, this is not currently used anywhere in the template, print it elsewhere with \keywordnames
+\university{\href{http://www.fundacionavanza.org}{Fundación Avanza}} % Your university's name and URL, this is used in the title page and abstract, print it elsewhere with \univname
+\department{\href{https://daciu.com}{DACIU}} % Your department's name and URL, this is used in the title page and abstract, print it elsewhere with \deptname
+\group{\href{http://fundacionavanza.org}{Fundación Avanza}} % Your research group's name and URL, this is used in the title page, print it elsewhere with \groupname
+\faculty{\href{http://faculty.university.com}{Faculty Name}} % Your faculty's name and URL, this is used in the title page and abstract, print it elsewhere with \facname
+
+\AtBeginDocument{
+\hypersetup{pdftitle=\ttitle} % Set the PDF's title to your title
+\hypersetup{pdfauthor=\authorname} % Set the PDF's author to your name
+\hypersetup{pdfkeywords=\keywordnames} % Set the PDF's keywords to your keywords
+}
+
+%%% Uncomment if you want to include the bibliographies at the end of each chapter in the table of contents.  
+ \usepackage[nottoc]{tocbibind}
+
+
+\begin{document}
+%\dominitoc
+
+\frontmatter % Use roman page numbering style (i, ii, iii, iv...) for the pre-content pages
+
+\pagestyle{plain} % Default to the plain heading style until the thesis style is called for the body content
+
+
+%----------------------------------------------------------------------------------------
+%	TITLE PAGE
+%----------------------------------------------------------------------------------------
+
+\begin{titlepage}
+\begin{center}
+
+\vspace*{.06\textheight}
+{\scshape\LARGE \univname\par}\vspace{1.5cm} % University name
+\textsc{\Large Investigación}\\[0.5cm] % Thesis type
+
+\HRule \\[0.4cm] % Horizontal line
+{\color{darkgreen}\huge \bfseries \ttitle\par}\vspace{0.4cm} % Thesis title
+\HRule \\[1.5cm] % Horizontal line
+ 
+\begin{minipage}[t]{0.4\textwidth}
+\begin{flushleft} \large
+\emph{Director DACIU:}\\
+\href{#}{\authorname} % Author name - remove the \href bracket to remove the link
+\end{flushleft}
+\end{minipage}
+\begin{minipage}[t]{0.4\textwidth}
+\begin{flushright} \large
+\emph{Presidente Fundación Avanza:} \\
+\href{#}{\supname} % Supervisor name - remove the \href bracket to remove the link  
+\end{flushright}
+\end{minipage}\\[3cm]
+ 
+\vfill
+
+\large \textit{Una publicación que refleja el trabajo realizado dentro del programa DACIU en su}\\[0.3cm] % University requirement text
+\textit{Tercera edición.}\\[0.4cm]
+\groupname\\\deptname\\[2cm] % Research group name and department name
+ 
+\vfill
+
+{\large \today}\\[4cm] % Date
+%\includegraphics{Logo} % University/department logo - uncomment to place it
+ 
+\vfill
+\end{center}
+\end{titlepage}
+
+%----------------------------------------------------------------------------------------
+%	QUOTATION PAGE
+%----------------------------------------------------------------------------------------
+
+\vspace*{0.2\textheight}
+
+\noindent\enquote{\itshape Para que el timonel encalle su barco no necesita los mismos recursos que para salvarlo: si lo vuelve un poco demasiado hacia el viento, lo pierde; si, y si no lo hace deliberadamente sino por mero deseo de llamar la atención, está igualmente perdido. En la vida pasa lo mismo: si te quedas un poco dormido, todo lo que hayas amasado hasta entonces te abandona. Por eso mantente despierto y cuida la impresión que ofreces: no es una nimiedad lo que tienes que guardar, porque se trata del autorrespeto, el honor, la constancia, una mente tranquila, no tocada por la angustia, el miedo o la inquietud, en una palabra, la libertad. ¿A cambio de qué vas a vender todo eso? Mira que lo que vayas a comprar valga la pena.}\bigbreak
+
+\hfill Epicteto citado en Cómo ser un estoico (Massimo Pigliucci)
+
+%----------------------------------------------------------------------------------------
+%	ACKNOWLEDGEMENTS
+%----------------------------------------------------------------------------------------
+
+\addtocontents{toc}{\hfill \textbf{Página} \par} % añadir la palabra "Página" en el índice de contenidos. "\hfill" se utiliza para llevar la palabra "Página" al final de línea; y "\par" añade un salto de página.
+
+
+\chapter*{Trabajo de DACIU}
+%\addchaptertocentry{\acknowledgementname} % Add the acknowledgements to the table of contents
+El trabajo aquí presentado forma parte del programa DACIU (Desarrollo de las Altas Capacidades Intelectuales en la Universidad), un programa de excelencia puesto en marcha por la Fundación Avanza con el objetivo de potenciar el talento y las habilidades de los estudiantes universitarios con altas capacidades intelectuales. Este programa innovador une a universidades, profesores y estudiantes en un proyecto que apuesta por el desarrollo del talento a través de la investigación.
+
+El programa DACIU va más allá de los planes de estudio reglados de las universidades al brindar oportunidades de desarrollo personalizado a los estudiantes con altas capacidades intelectuales. Para ello, la Fundación Avanza ha desarrollado un plan de excelencia que se adapta a las necesidades de estos estudiantes, ofreciéndoles un conjunto de actividades específicas que les permiten desarrollar todo su potencial.
+
+Las actividades que ofrece DACIU incluyen proyectos de investigación, seminarios, congresos y diversas actividades extracurriculares. Se desarrollan en un entorno colaborativo donde los estudiantes pueden interactuar con otros estudiantes, profesores y expertos en diferentes disciplinas.
+
+El programa DACIU tiene como objetivo no solo potenciar el talento de los estudiantes universitarios con altas capacidades intelectuales, sino también contribuir al desarrollo de la sociedad en su conjunto mediante la generación de conocimiento, investigación e innovación. De esta manera, se espera que DACIU tenga un impacto positivo en el mundo académico y profesional al promover el desarrollo de nuevas ideas y soluciones a los desafíos del mundo contemporáneo.
+ 
+\begin{flushright}
+	Atentamente,
+\\el equipo DACIU. 
+\end{flushright}
+
+
+%----------------------------------------------------------------------------------------
+%	LIST OF CONTENTS/FIGURES/TABLES PAGES
+%----------------------------------------------------------------------------------------
+\newpage
+
+\tableofcontents % Prints the main table of contents
+
+
+%----------------------------------------------------------------------------------------
+%	THESIS CONTENT - CHAPTERS
+%----------------------------------------------------------------------------------------
+
+\mainmatter % Begin numeric (1,2,3...) page numbering
+
+\pagestyle{thesis} % Return the page headers back to the "thesis" style
+
+
+
+% Include the chapters of the thesis as separate files from the Chapters folder
+% Uncomment the lines as you write the chapters
+\include{Chapters/Chapter.tex}
+
+
+\thispagestyle{empty} %deja en blanco la página final
+
+
+%----------------------------------------------------------------------------------------
+
+\end{document}  

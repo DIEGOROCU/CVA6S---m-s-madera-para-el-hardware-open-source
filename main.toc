@@ -1,0 +1,17 @@
+\babel@toc {spanish}{}\relax 
+\hfill \textbf {Página} \par 
+\gdef \the@ipfilectr {@-1}
+\contentsline {chapter}{\textbf {CVA6S+: más madera para el hardware open-source}}{1}{chapter*.1}%
+\hspace {0.5cm}Alberto Antonio del Barrio García, Diego Rodríguez Cubero\par 
+\hspace {0.5cm}Universidad Complutense de Madrid, Facultad de Informática\par 
+\contentsline {section}{\numberline {1}Introducción}{2}{section.8}%
+\contentsline {subsection}{\numberline {1.1}Origen e historia de $\riscv $}{2}{subsection.10}%
+\contentsline {subsection}{\numberline {1.2}Importancia de $\riscv $ en el mundo de los procesadores}{2}{subsection.11}%
+\contentsline {section}{\numberline {2}Características del $\cva $ y $\cvas $}{3}{section.13}%
+\contentsline {subsection}{\numberline {2.1}Características del $\cva $}{3}{subsection.14}%
+\contentsline {subsection}{\numberline {2.2}Características del $\cvas $}{4}{subsection.16}%
+\contentsline {section}{\numberline {3}Entorno de trabajo}{5}{section.18}%
+\contentsline {section}{\numberline {4}Metodología de trabajo}{5}{section.19}%
+\contentsline {section}{\numberline {5}Conclusiones y trabajo futuro}{10}{section.73}%
+\contentsline {section}{Bibliograf\'{\i }a}{10}{section*.74}%
+\gdef \the@ipfilectr {}

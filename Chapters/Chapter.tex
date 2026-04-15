@@ -1,0 +1,289 @@
+\addcontentsline{toc}{chapter}{\textbf{CVA6S+: más madera para el hardware open-source}} \par %% Añade línea índice con número de página
+{\usefont{T1}{bch}{b}{it}\chapter*{CVA6S+: más madera para el hardware open-source}}
+
+\markboth{CVA6S+: más madera para el hardware open-source}{Diego Rodríguez Cubero} % Para poner en el encabezado de cada página del artículo
+\renewcommand{\chaptermark}[1]{\markboth{}{}} 
+
+\addtocontents{toc}{\hspace{0.5cm}Alberto Antonio del Barrio García, Diego Rodríguez Cubero\par} % Añade nombre como capítulo sin numerar
+\addtocontents{toc}{\hspace{0.5cm}Universidad Complutense de Madrid, Facultad de Informática\par} % Añade nombre como capítulo sin numerar
+{\usefont{T1}{bch}{b}{it}\section*{ Diego Rodríguez Cubero\footnote{Estudiante. Universidad Complutense de Madrid, Facultad de Informática. Curso 2025-2026.}, Alberto Antonio del Barrio García\footnote{Investigador/Tutor. Universidad Complutense de Madrid, Facultad de Informática.}}}
+{\usefont{T1}{bch}{b}{it}\section*{Universidad Complutense de Madrid, Facultad de Informática}}
+
+%----------------------------------------------------------------------------------------
+%	ABSTRACT
+%----------------------------------------------------------------------------------------
+
+\section*{Abstract} % This section will not appear in the table of contents due to the star (\section*)
+
+La ISA RISC-V, libre de regalías, está cambiando la industria de semiconductores. En este trabajo se presenta un estudio acerca de la familia de procesadores CVA6. La última evolución de esta familia es CVA6S+, un procesador RISC-V superescalar capaz de arrancar Linux, que constituye la última y más potente versión del core RISC-V dentro del OpenHW Group. Se analizan sus características, las mejoras respecto a su predecesor CVA6, y se detalla la metodología para ejecutar código en procesadores de la familia CVA6 y analizar su comportamiento mediante waveforms. Este estudio proporciona una visión profunda acerca del impacto del hardware open-source.
+
+\textbf{Keywords:} RISC-V, CVA6S+, hardware open-source, procesadores superescalares, OpenHW Group.
+%----------------------------------------------------------------------------------------
+%	AUTHOR AFFILIATIONS
+%----------------------------------------------------------------------------------------
+
+%----------------------------------------------------------------------------------------
+
+\newpage % Start the article content on the second page, remove this if you have a longer abstract that goes onto the second page
+
+%----------------------------------------------------------------------------------------
+%	INTRODUCTION
+%----------------------------------------------------------------------------------------
+
+\section{Introducción}
+
+$\riscv$ es una arquitectura del conjunto de instrucciones (ISA por sus siglas en inglés) de hardware libre, sin regalías, cuyo objetivo es que cualquiera pueda crear hardware y software basados en procesadores $\riscv$, todo ello manteniendo un conjunto de instrucciones reducido y simple, a diferencia de otros como \textbf{ARM} o \textbf{x86}.
+
+Desde su origen en 2010, en la Universidad de California, Berkeley \footnote{https://riscv.org/}, se han creado varios procesadores~\cite{dorflinger2021comparative,cui2023risc} que utilizan esta arquitectura en multitud de sectores distintos, lo que demuestra su gran utilidad y adaptabilidad. Entre todos ellos se encuentran los procesadores de la familia $\cva$~\cite{zaruba2019cost}, que son procesadores de alto rendimiento, con soporte para Linux, y que implementan la arquitectura $\riscv$.
+
+\subsection{Origen e historia de $\riscv$}
+
+La ISA $\riscv$ fue creada en 2010 por un grupo de investigadores de la Universidad de California, Berkeley, liderados por el profesor Krste Asanovic, quien contó con el apoyo de David Patterson, conocido por ser uno de los pioneros en el desarrollo de la arquitectura RISC, así como el que acuñó el término RISC \cite{hennessy-patterson-lecture}. Además, fue el ganador del Premio Turing en 2017, conjuntamente con John Hennessy, por sus contribuciones a la Arquitectura de Computadores \cite{patterson-award}.
+
+El equipo de Berkeley también incluyó a los estudiantes Andrew Waterman y Yunsup Lee, quienes fueron los principales desarrolladores de la ISA $\riscv$ junto con Asanovic. Con estos alumnos fundó en 2015 la empresa SiFive, año en el que además anunciaron el primer procesador comercial basado en la ISA $\riscv$: el $\textbf{SiFive U54-MC}$. En ese mismo año, también se fundó la $\textbf{RISC-V Foundation}$, una organización sin fines de lucro que se encarga de promover y desarrollar la ISA $\riscv$, una ISA universal, libre de regalías.
+
+Algo interesante a destacar es que el $V$ del nombre $\riscv$ hace referencia a que fue la quinta generación de ISAs desarrollada por la Universidad de Berkeley.
+
+
+\subsection{Importancia de $\riscv$ en el mundo de los procesadores}
+
+La ISA $\riscv$ se ha convertido en uno de los repertorios de instrucciones más populares y ampliamente adoptados en la industria de los procesadores debido a su simplicidad, modularidad y expansibilidad. Además, al ser una ISA libre de regalías, ha permitido que una gran cantidad de empresas, académicos y desarrolladores en general puedan crear hardware y software basados en procesadores $\riscv$ sin tener que preocuparse por los costos asociados a las licencias de otras ISAs. Además, la modularidad de la ISA $\riscv$ permite una gran personalización y adaptabilidad, lo que ha contribuido a su rápida adopción en la industria y la academia~\cite{dorflinger2021comparative,cui2023risc}. A modo de ejemplo, investigadores de la UCM han utilizado el propio $\cva$ para añadir la extensión \emph{custom} \emph{xPosit}, permitiendo el soporte del tipo numérico \emph{posit} (no estándar) tanto para datos de 32 bits~\cite{mallasen2022percival}, como de 64~\cite{mallasen2024big}, e incluso han desarrollado un acelerador para datos de 16 bits, conjuntamente con investigadores de la EPFL, utilizando como host el core CV32E40P~\cite{mallasen2025phee}, mucho más modesto que $\cva$.
+
+La primera característica de la ISA $\riscv$ la encontramos en su propio nombre, en las siglas $\textbf{RISC}$, que significan \textit{Reduced Instruction Set Computer}. Esto se refiere a que la ISA $\riscv$ tiene un conjunto de instrucciones reducido y simple (ver su estructura en \ref{fig:instrucciones-riscv}), lo que permite una implementación más eficiente y rápida en hardware, a diferencia de las ISAs $\textbf{CISC}$, que significan \textit{Complex Instruction Set Computer} y que tienen un conjunto de instrucciones más amplio y complejo, lo que puede dificultar su implementación en hardware, aunque a cambio pueden ofrecer una mayor flexibilidad y funcionalidad al poder implementar instrucciones más complejas que pueden realizar varias operaciones. Dentro de este segundo grupo de ISAs $\textbf{CISC}$, encontramos a la ISA $\textbf{x86}$, que es una de las ISAs más populares y ampliamente adoptadas en la industria de los procesadores, aunque a diferencia de la ISA $\riscv$, no es libre de regalías.
+
+Uno de los puntos clave en su desarrollo es que la ISA $\riscv$ se ha diseñado para ser modular, a diferencia de muchas otras ISAs como la $\textbf{x86}$, que son incrementales. Esto significa que la ISA $\riscv$ se compone de un stack de software completo denominado $\textbf{RV32I}$ \cite{waterman2017risc}, el cual es el conjunto de instrucciones base, y a partir de este se pueden añadir diferentes extensiones para añadir nuevas funcionalidades, lo que permite que la ISA $\riscv$ sea altamente customizable y adaptable a las necesidades de cada procesador y aplicación \cite{waterman2014risc}, mientras que otras ISAs como la $\textbf{x86}$, al ser incremental, tienen un conjunto de instrucciones base que se va ampliando con el tiempo.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{riscVinstructions.png}
+    \caption{Estructura de las instrucciones en la ISA $\riscv$ \cite{riscv-instruction-set-manual}.}
+    \label{fig:instrucciones-riscv}
+\end{figure}
+
+\section{Características del $\cva$ y $\cvas$}
+
+\subsection{Características del $\cva$}
+
+El procesador $\cva$ es una CPU de 6 etapas (\textit{single-issue}) y ejecución en orden (\textit{in-order}), es decir, que ejecuta una instrucción por ciclo y que ejecuta las instrucciones en el orden en el que se encuentran en el programa. Implementa completamente las extensiones \textbf{I}, \textbf{M}, \textbf{A}, \textbf{F}, \textbf{D} y \textbf{C} \cite{waterman2014risc}, es decir, el conjunto de instrucciones base, las instrucciones de multiplicación y división, las instrucciones atómicas, las instrucciones de punto flotante en precisión simple y doble, y las instrucciones comprimidas, respectivamente. Además, cuenta con los niveles de privilegio \textbf{M}, \textbf{S} y \textbf{U}, para dar soporte completo a sistemas operativos de tipo Unix, permitiendo ejecutar Linux, y con soporte para virtualización.
+
+Dispone de tamaño de dato configurable entre $32$ y $64$ bits,\textbf{TLBs} (Translation Lookaside Buffers) separadas para instrucciones y datos,  un \textbf{PTW} (Page Table Walker) por hardware y predicción de saltos (\textit{branch target buffer} y \textit{branch history table}). El objetivo principal de este diseño fue reducir la longitud del camino crítico para alcanzar frecuencias de reloj elevadas.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{images/ariane_overview.drawio.png}
+	\caption{Diagrama del procesador $\cva$.}
+	\label{fig:diagrama-cva}
+\end{figure}
+
+
+\subsection{Características del $\cvas$}
+
+Tras la aparición del $\cva$, Allart et al. \cite{allart2024performancemodel} propusieron la implementación superescalar del $\cva$, el procesador $\textbf{CVA6S}$, que soporta \textit{dual-issue} y mantenía la estructura de pipeline del $\cva$, pero con un bus de instrucciones más ancho, de $64$ bits, para permitir la emisión de dos instrucciones de $32$ bits en un mismo ciclo. Tedeschi et al. \cite{tedeschi2025cva6ssuperscalarriscvcore} propusieron el procesador $\cvas$, el cual es una evolución del $\textbf{CVA6S}$, que logra una mejora del $43 \%$ en el rendimiento respecto al $\cva$, y de un $11 \%$ respecto al $\textbf{CVA6S}$.
+
+Además, el $\cvas$ integra la HPDCache \cite{fuguet2023hpdcache}, un caché de datos L1 altamente configurable diseñada para proporcionar un subsistema de caché \textit{Out-of-Order} y no bloqueante para núcleos RISC-V. Comparado con el subsistema de caché anterior, ofrece una mejora promedio del 74\% en ancho de banda en accesos intensivos de memoria.
+
+La idea inicial del proyecto era trabajar con el procesador $\cvas$, con publicaciones asociadas desde hace más de 1 año~\cite{allart2024performancemodel, tedeschi2025cva6ssuperscalarriscvcore}, pero lamentablemente el código no se ha abierto aún, como así ha sucedido con múltiples cores RISC-V desarrollados bajo el paraguas de la plataforma PULP\footnote{https://github.com/pulp-platform/}. Por ello, se ha trabajado con el procesador $\cva$, aunque se han analizado las características de ambos procesadores para entender las diferencias entre ambos y las mejoras que aporta el $\cvas$ respecto al $\cva$.
+
+\section{Entorno de trabajo}
+
+Durante el desarrollo de este trabajo se ha utilizado la toolchain de $\cva$ para ejecutar el código en el procesador, y el programa GTKWave para analizar las waveforms generadas al ejecutar el código en el procesador $\cva$.
+
+La toolchain de $\cva$ es un conjunto de herramientas que permite compilar y ejecutar código en el procesador $\cva$, mientras que el programa GTKWave es una herramienta que permite visualizar las señales eléctricas generadas en el procesador durante la ejecución del código, lo que nos permite analizar el comportamiento del procesador y entender cómo se ejecuta el código en cada momento mediante la observación de las señales de control, los registros y la memoria.
+
+Las waveforms son una representación gráfica de las señales eléctricas que se producen en el procesador durante la ejecución del código, y las cuales somos capaces de analizar gracias al programa GTKWave. Todo esto nos permite analizar el comportamiento del procesador y entender cómo se ejecuta el código en cada momento mediante la observación de las señales de control, los registros y la memoria.
+
+\section{Metodología de trabajo}
+
+% Explicar cómo somos capaces de ver lo que ejecutamos.
+En esta sección se explica la metodología de trabajo seguida para ejecutar el código en el procesador $\cva$, una vez se haya instalado junto a la \texttt{toolchain}\footnote{https://github.com/openhwgroup/cva6}, y se haya ejecutado el código según los pasos indicados en \texttt{la guía de simulación}\footnote{https://github.com/openhwgroup/cva6/blob/master/tutorials/running\_sim.md}.
+
+Ejecutaremos el código en C mostrado en el Listing \ref{lst:codigoC}, el cual se encarga de encontrar el máximo elemento en un vector:
+
+\begin{lstlisting}[language=C, caption=Ejemplo de código en C para encontrar el máximo elemento en un vector, label=lst:codigoC]
+	#include <stdio.h>
+	int main() {
+		int vector[] = {3, 7, 2, 9, 1, 5};
+		int n = 6;
+		int max = vector[0];	
+		for (int i = 1; i < n; i++) {
+			if (vector[i] > max) {
+				max = vector[i];
+			}
+		}	
+		return 0;
+	}
+\end{lstlisting}
+
+El Listing \ref{lst:estructura-archivos} muestra el aspecto que tiene el directorio de archivos que usaremos, donde destaca la carpeta \texttt{cva6/verif/sim/out\_YYYY\_MM\_DD}, la cual es la carpeta donde se almacenan los archivos generados al ejecutar el código en el procesador. Los archivos que utilizaremos son el \texttt{.vcd}, que visualizaremos con el programa GTKWave para analizar las waveforms generadas, y el \texttt{.dump}, que contiene el código desensamblado, el cual analizaremos para entender qué instrucciones se han ejecutado en cada momento y poder analizar posteriormente las waveforms generadas. Este último archivo se genera al ejecutar el comando de desensamblado \texttt{riscv-none-elf-objdump}.
+
+%\begin{lstlisting}[language=bash, caption={Estructura de los archivos generados al ejecutar el código en el procesador $\cva$.}, label={lst:estructura-archivos}, basicstyle=\ttfamily\scriptsize]
+%usuario@mvcva6:~/RISCV/cva6/verif$ tree -d -L 2
+%.
+%|-- bsp
+%|-- core-v-verif
+%|   |-- bin
+%|   |-- core-v-cores
+%|   |-- cv32e40p
+%|   |-- cv32e40s
+%|   |-- cv32e40x
+%|   |-- docs
+%|   |-- lib
+%|   |-- mk
+%|   |-- tools
+%|   |-- util
+%|   |-- vendor
+%|   `-- vendor_lib
+%|-- docs
+%|   |-- coverage_status
+%|   |-- images
+%|   |-- Protocols
+%|   `-- VerifPlans
+%|-- env
+%|   |-- corev-dv
+%|   `-- uvme
+%|-- regress
+%|-- sim
+%|   |-- dv
+%|   |-- out_2026-01-09
+%|   |-- out_2026-02-06
+%|   |-- out_2026-02-12
+%|   |-- out_2026-02-13
+%|   |-- out_2026-03-05
+%|   `-- __pycache__
+%|-- tb
+%|   |-- core
+%|   `-- uvmt
+%`-- tests
+%    |-- custom
+%    |-- riscv-arch-test
+%    |-- riscv-compliance
+%    |-- riscv-tests
+%    `-- uvmt
+%\end{lstlisting}
+
+\begin{lstlisting}[language=bash, caption={Estructura resumida de la carpeta \texttt{cva6/verif}.}, label={lst:estructura-archivos}, basicstyle=\ttfamily\scriptsize, xleftmargin=0.2\textwidth, xrightmargin=0.2\textwidth]
+usuario@mvcva6:~/RISCV/cva6/verif$ tree -d -L 2
+.
+|-- bsp
+|-- core-v-verif
+|   |-- bin
+|   |-- ...
+|   `-- vendor_lib
+|-- docs
+|   |-- coverage_status
+|   |-- ...
+|   `-- VerifPlans
+|-- env
+|   |-- corev-dv
+|   `-- uvme
+|-- regress
+|-- sim
+|   |-- dv
+|   |-- out_2026-01-09
+|   |-- ...
+|   |-- out_2026-03-05
+|   `-- __pycache__
+|-- tb
+|   |-- core
+|   `-- uvmt
+`-- tests
+    |-- custom
+    |-- ...
+    `-- uvmt
+\end{lstlisting}
+
+Primeramente, veamos qué podemos hacer con el archivo \texttt{.dump} generado al ejecutar el comando de desensamblado. Este archivo contiene el código desensamblado, es decir, las instrucciones en lenguaje ensamblador (\texttt{RISC-V} en nuestro caso) que se han ejecutado en el procesador $\cva$. Para situarnos en nuestro programa, buscaremos la etiqueta \texttt{main}. Ver Figura \ref{fig:desensamblado-main}.
+
+En particular, algo que puede ser muy útil para entender qué parte del desensamblado está asociada a cada parte del código en C, es buscar las instrucciones de salto y a partir de ellas ir analizando qué saltos equivalen a cada parte del código en C, ya que, en particular, los bucles y condicionales tienen asociada una instrucción de salto condicional.
+
+% Esto es una referencia a la Figura \ref{fig:desensamblado}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{images/Metodologia Capturas/Desensamblado_Main.png}
+    \caption{Código desensamblado: Main}
+    \label{fig:desensamblado-main}
+\end{figure}
+
+Es recomendable llevar la cuenta de qué datos de la pila están asociados a cada variable del código en C, ya que constantemente se usarán los distintos registros, en nuestro caso los registros $a_4$ y $a_5$, para almacenar cada dato del programa. Cada vez que el código utiliza una variable del código en C se almacena en uno de esos registros, por lo que podemos identificar en qué posición de la pila se encuentra cada variable a partir de las instrucciones que modifiquen o comparen los registros $a_4$ y $a_5$. Esto es especialmente útil para identificar qué instrucciones del código desensamblado están asociadas a cada parte del código en C, ya que por ejemplo los bucles y condicionales tienen asociada una instrucción de salto condicional que compara el valor de una posición de la pila con otro valor.
+
+En el caso particular de nuestro código, podemos seguir el siguiente proceso para identificar cada variable. Nótese que se denominará a las direcciones de $\textbf{PC}$ con el formato \texttt{xx}, donde \texttt{xx} es el identificador de la instrucción en el código desensamblado de la dirección \texttt{0x800030xx}, y \texttt{0x80003000} es la dirección donde comienza el \texttt{main}. El desensamblado del resto del programa se puede ver en la Figura \ref{fig:desensamblado-escritura}.
+
+\begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{images/Metodologia Capturas/Dsesensamblado_InstruccionEscritura.png}
+        \caption{Código desensamblado: Escritura del nuevo valor máximo.}
+        \label{fig:desensamblado-escritura}
+    \end{figure}
+
+\begin{enumerate}
+    \item Las primeras instrucciones del código desensamblado son genéricas (ver Figura \ref{fig:desensamblado-main}) y no contienen información específica de nuestro código en C más allá de almacenar las variables, pero nos podemos fijar que hay un salto no condicional que nos lleva a la posición \texttt{7a}.
+    \item Lo primero que se hace desde la posición \texttt{7a} (nuestro inicio) es guardar las posiciones de la pila $-24(s_0)$ y $-28(s_0)$, en los registros $a_4$ y $a_5$, que se usarán repetidamente, y justo después hay un salto condicional, el cual si no se toma nos lleva a 5 instrucciones con las que acaba el programa. Por ello, deducimos que ese es el salto asociado al \texttt{bucle for} principal, al ser el primero. El salto no se tomará cuando $-24(s_0)$ sea mayor o igual que $-28(s_0)$, lo que en el \texttt{bucle for} se corresponde con la condición de que el índice del bucle $i$ sea mayor o igual que $n$, por lo que deducimos que $-24(s_0)$ se corresponde con la variable $i$, y $-28(s_0)$ se corresponde con la variable $n$.
+    \item Si el salto se toma quiere decir que $i < n$, por lo que se ejecuta una iteración del bucle, el cual empieza en la posición \texttt{48}. Poco después se encuentra el último salto del programa, el cual compara el contenido de la posición de la pila $-20(s_0)$ (se escribe en el registro $a_4$) con el contenido de la posición que se calcula como (la instrucción \texttt{slli} multiplica, se escribe en el registro $a_5$):
+    \[
+        ( i \cdot 4 ) -16
+    \]  
+    Lo que corresponde a $v[i]$, ya que cada posición del vector ocupa 4 bytes, y el vector se encuentra en la pila a partir de la posición $-16(s_0)$. Por ello, deducimos que $-20(s_0)$ se corresponde con la variable $max$, ya que el salto se corresponde con el condicional del código en C que compara $v[i]$ con $max$, al ser el único salto restante y el único que compara un elemento del vector.
+    \item El salto se tomará si $max \geq v[i]$, saltando a la posición \texttt{70}. Lo único que diferencia el tomar este salto o no, es que al tomarse se saltan las próximas 6 instrucciones, por lo que podemos deducir que son las encargadas de ejecutar el código dentro de la \texttt{condición if}, y por tanto son las encargadas de guardar el nuevo valor máximo encontrado, por lo que la instrucción encargada de guardar el nuevo valor máximo encontrado es la instrucción ejecutada con valor de $\textbf{PC 8000306c}$, al ser la única instrucción \texttt{sw}, que además guarda la posición de la pila $-20(s_0)$, ratificando que $-20(s_0)$ se corresponde con la variable $max$.
+\end{enumerate}
+
+Ahora veamos cómo usar GTKWave para analizar las waveforms generadas al ejecutar el código en el procesador $\cva$. Para ello, lo primero será abrir el archivo $.vcd$ generado. Para todo este procedimiento es útil tener presente el diagrama del procesador $\cva$ (ver Figura \ref{fig:diagrama-cva}), ya que nos ayudará a entender qué señales del procesador estamos analizando en cada momento, y en qué etapa se encuentran.
+
+Primero buscaremos la sección $ariane\_testharness$, la cual es la sección donde se encuentran las señales asociadas a la ejecución del código en el procesador $\cva$. Dentro de esta sección, localizaremos la subsección $i\_ariane$, que almacena la información asociada al procesador y sus registros, y posteriormente la subsección $i \_ cva6$, que almacena la información asociada a la memoria y las señales de control.
+
+A partir de aquí, podemos buscar varias señales que nos resulten útiles para analizar la ejecución del código, aunque en particular nos centraremos en las siguientes:
+
+\begin{enumerate}
+	\item Buscar la señal $\textbf{PC}$, que se puede encontrar en diferentes lugares. En nuestro caso escogimos la señal ubicada en la etapa $commit \_ stage$. Nótese que puede diferir los valores del $\textbf{PC}$ en cada etapa, aun estando en un mismo ciclo, ya que cada etapa se encarga de ejecutar una instrucción distinta, por lo que el $\textbf{PC}$ de cada etapa puede estar apuntando a una dirección de programa distinta.
+	\item Buscar señales asociadas a registros que puedan resultar útiles. En particular, unos registros interesantes son los que se encuentran en la etapa $issue\_stage$, en particular en el bloque $x \_ register \_ o$, el cual contiene $rs[0]$ y $rs[1]$, que van almacenando los valores de los registros en varios momentos que nos interesan.
+\end{enumerate}
+
+Una vez localizados estos registros, lo que debemos hacer es buscar el ciclo en el que se ejecuta la instrucción que nos interesa, mediante la función ``search'' del GTKWave. Para ello, se debe buscar el valor de \textbf{PC} que nos interesa como un string.
+
+En la Figura \ref{fig:gtkwave-segunda-obs} se puede apreciar cómo el programa nos muestra el ciclo en el que se ejecuta la instrucción que nos interesa (2 veces en total en toda la ejecución), y que el registro $rs[0]$ contiene el valor del nuevo máximo encontrado en cada momento, siendo este valor $9$, al ser la segunda iteración del bucle la que encuentra el nuevo máximo.
+
+%Gracias a este proceso, somos capaces de localizar el ciclo en el que se ejecuta la instrucción que nos interesa, y tenemos herramientas para analizar las señales del procesador en ese ciclo.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{images/Metodologia Capturas/GTKWaves_8SegundaObservacion.png}
+    \caption{GTKWave: segunda observación del nuevo máximo encontrado (valor $9$).}
+    \label{fig:gtkwave-segunda-obs}
+\end{figure}
+
+A partir de aquí, se pueden realizar muchas búsquedas y observaciones distintas con GTKWave, pero lo importante es entender el proceso para poder analizar cualquier código que se ejecute en el procesador $\cva$, y gracias a las waveforms saber localizar distintas partes del código y tener herramientas para analizarlas.
+
+\section{Conclusiones y trabajo futuro}
+
+El procesador $\cva$ es un procesador de alto rendimiento y hardware libre basado en la arquitectura $\riscv$, cuyo desarrollo ha sido un gran avance para la comunidad. También destaca el desarrollo del procesador $\cvas$, el cual es una evolución del $\cva$ y que mejora considerablemente su rendimiento, aunque lamentablemente su código no ha sido abierto, por lo que en este proyecto hemos trabajado a nivel práctico con $\cva$.
+
+Gracias a herramientas como GTKWave, somos capaces de analizar el comportamiento del procesador $\cva$ durante la ejecución de un código, lo que nos permite entender cómo se ejecuta el código en cada momento mediante la observación de las señales de control, los registros y la memoria.
+
+En el futuro, sería interesante analizar el procesador $\cvas$ para entender las mejoras que aporta respecto al $\cva$ con mayor profundidad, pero por ahora solo contamos con los artículos publicados sobre el $\cvas$, que nos describen su arquitectura y avances con respecto al $\cva$.
+
+%\end{multicols}
+%----------------------------------------------------------------------------------------
+%	BIBLIOGRAPHY
+%----------------------------------------------------------------------------------------
+
+%\printbibliography[title={Bibliography}] % Print the bibliography, section title in curly brackets
+\bibliographystyle{plain}
+\bibliography{bibliography}
+\begin{thebibliography}{0}
+    \bibitem{dorflinger2021comparative} Alexander Dörflinger, et al. 2021. A comparative survey of open-source application-class RISC-V processor implementations. In Proceedings of the 18th ACM International Conference on Computing Frontiers (CF '21). Association for Computing Machinery, New York, NY, USA, 12--20. \url{https://doi.org/10.1145/3457388.3458657}
+    \bibitem{cui2023risc}E. Cui, T. Li and Q. Wei, "RISC-V Instruction Set Architecture Extensions: A Survey," in IEEE Access, vol. 11, pp. 24696-24711, 2023, doi: 10.1109/ACCESS.2023.3246491.
+    \bibitem{zaruba2019cost} F. Zaruba and L. Benini, "The Cost of Application-Class Processing: Energy and Performance Analysis of a Linux-Ready 1.7-GHz 64-Bit RISC-V Core in 22-nm FDSOI Technology," in IEEE Transactions on Very Large Scale Integration (VLSI) Systems, vol. 27, no. 11, pp. 2629-2640, Nov. 2019, doi: 10.1109/TVLSI.2019.2926114.
+    \bibitem{hennessy-patterson-lecture} John Hennessy and David Patterson, ``ACM A.M.Turing Award lecture, 45th ISCA (International Symposium of Computer Architecture), Los Angeles, June 4, 2018.'' \url{https://www.acm.org/hennessy-patterson-turing-lecture}
+    \bibitem{patterson-award} Acm.org. Retrieved March 19, 2026, from \url{https://amturing.acm.org/award_winners/patterson_2316693.cfm}
+    \bibitem{mallasen2022percival} D. Mallasén, R. Murillo, A. A. D. Barrio, G. Botella, L. Piñuel and M. Prieto-Matias, "PERCIVAL: Open-Source Posit RISC-V Core With Quire Capability," in IEEE Transactions on Emerging Topics in Computing, vol. 10, no. 3, pp. 1241-1252, 1 July-Sept. 2022, doi: 10.1109/TETC.2022.3187199.
+	\bibitem{mallasen2024big} D. Mallasén, A. A. Del Barrio and M. Prieto-Matias, "Big-PERCIVAL: Exploring the Native Use of 64-Bit Posit Arithmetic in Scientific Computing," in IEEE Transactions on Computers, vol. 73, no. 6, pp. 1472-1485, June 2024, doi: 10.1109/TC.2024.3377890.
+    \bibitem{mallasen2025phee} D. Mallasén, P. D. Schiavone, A. A. Del Barrio, M. Prieto-Matias and D. Atienza, "Increasing the Energy Efficiency of Wearables Using Low-Precision Posit Arithmetic with PHEE," in IEEE Transactions on Circuits and Systems for Artificial Intelligence, doi: 10.1109/TCASAI.2026.3652126.
+    \bibitem{waterman2017risc}A. Waterman y D. Patterson, The RISC-V Reader: An Open Architecture Atlas, 2017.
+    \bibitem{waterman2014risc}Waterman, A., Lee, Y., Patterson, D. A., and Asanović, K. The RISC-V instruction set manual, volume I: User-level ISA, version 2.0. Tech. Rep. UCB/EECS-2014-54, EECS Department, University of California, Berkeley, May 2014.
+    \bibitem{riscv-instruction-set-manual} The RISC-V Instruction Set Manual, Volume I: User-Level ISA, Document Version 20191213, Dec. 2019. \url{https://riscv.org/wp-content/uploads/2019/12/riscv-spec-v2.0.pdf}
+    \bibitem{allart2024performancemodel} C. Allart, J.-R. Coulon, A. Sintzoff, O. Potin y J.-B. Rigaud, ``Using a performance model for superscalar CVA6 implementation,'' in Proc. ACM CF Workshops, 2024, pp. 43--46.
+    \bibitem{tedeschi2025cva6ssuperscalarriscvcore} Riccardo Tedeschi, Gianmarco Ottavi, C\^ome Allart, Nils Wistoff, Zexin Fu, Filippo Grillotti, Fabio De Ambroggi, Elio Guidetti, Jean-Baptiste Rigaud, Olivier Potin, Jean Roch Coulon, C\'esar Fuguet, Luca Benini y Davide Rossi, ``CVA6S+: A Superscalar RISC-V Core with High-Throughput Memory Architecture,'' arXiv preprint arXiv:2505.03762, 2025. \url{https://arxiv.org/abs/2505.03762}
+    \bibitem{fuguet2023hpdcache} C. Fuguet, ``HPDCache: Open-source high-performance L1 data cache for RISC-V,'' in Proc. 20th ACM CF, 2023, pp. 377--378.
+\end{thebibliography}
+
+%----------------------------------------------------------------------------------------
